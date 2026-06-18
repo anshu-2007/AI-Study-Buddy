@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Tutor · StudyBuddy AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/pages.css" />
+</head>
+<body>
+<div id="navMount"></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebarMount"></aside>
+  <main class="main">
+    <div class="main-head reveal">
+      <div>
+        <h1>AI <span class="grad-text">Chat Tutor</span></h1>
+        <p>Ask anything — your tutor is patient, exam-aware, and explains in your style.</p>
+      </div>
+      <span class="tag green">● Online · GPT-style simulated</span>
+    </div>
+
+    <div class="chat-shell">
+      <aside class="chat-side glass reveal">
+        <h4>Suggested prompts</h4>
+        <div class="chat-prompt" onclick="useP(this)">Explain Recursion with an example.</div>
+        <div class="chat-prompt" onclick="useP(this)">Explain Blockchain like I'm 12.</div>
+        <div class="chat-prompt" onclick="useP(this)">Explain Neural Networks step by step.</div>
+        <div class="chat-prompt" onclick="useP(this)">Difference between TCP and UDP?</div>
+        <div class="chat-prompt" onclick="useP(this)">Give me a quick recap of DBMS normalization.</div>
+        <div class="chat-prompt" onclick="useP(this)">Tips to remember Operating Systems concepts.</div>
+
+        <h4 style="margin-top:18px">Recent chats</h4>
+        <div class="chat-prompt">Backpropagation deep dive</div>
+        <div class="chat-prompt">ACID properties in DBMS</div>
+        <div class="chat-prompt">Big-O of common algorithms</div>
+      </aside>
+
+      <section class="chat-area glass reveal">
+        <div class="chat-log" id="chatLog">
+          <div class="msg ai">
+            <div class="avatar">AI</div>
+            <div class="bubble">
+              <p>Hi Aarav 👋 I'm your AI tutor. Ask me anything — concepts, formulas, exam strategies, even essay outlines.</p>
+              <p>Try one of the suggested prompts on the left, or just type below.</p>
+            </div>
+          </div>
+        </div>
+        <div class="chat-input">
+          <input id="chatIn" placeholder="Ask your AI tutor anything…" onkeydown="if(event.key==='Enter') send()" />
+          <button class="btn btn-primary" onclick="send()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            Send
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  mountChrome('chat');
+  mountSidebar('chat');
+
+  const responses = {
+    'recursion': `Recursion is when a function solves a problem by calling itself on a smaller version of the same problem.\n\nExample — factorial:\n• factorial(5) = 5 × factorial(4)\n• factorial(4) = 4 × factorial(3)\n• ... down to factorial(0) = 1 (the base case).\n\nKey ingredients:\n1. A **base case** that stops the recursion.\n2. A **recursive case** that reduces the input.\n\nTip: every recursive function can be rewritten iteratively, but recursion makes problems like tree traversal and divide-and-conquer beautifully clean.`,
+    'blockchain': `Imagine a shared notebook that everyone in class has a copy of. Whenever someone writes a new page (a "block"), everyone updates their copy. Each page has a special stamp linking it to the previous page, so you can't sneak in fake pages without everyone noticing.\n\nThat's basically blockchain: a shared, tamper-resistant ledger. Bitcoin uses it for money, Ethereum uses it for programs called smart contracts.`,
+    'neural network': `Neural networks are stacks of tiny decision-makers (neurons) arranged in layers:\n\n1. **Input layer** — receives data (pixels, words, numbers).\n2. **Hidden layers** — combine inputs with learned weights + non-linear activations.\n3. **Output layer** — produces predictions.\n\nTraining loop:\n• Forward pass → make a prediction.\n• Loss → measure error.\n• Backpropagation → compute gradients.\n• Gradient descent → tweak weights to reduce loss.\n\nRepeat millions of times — and the network learns patterns from data.`,
+    'tcp': `TCP vs UDP in one breath:\n\n• **TCP** — reliable, ordered, connection-based. Used for web (HTTP), email, file transfer. Trades speed for guarantees.\n• **UDP** — fast, no handshake, no retransmission. Used for video calls, gaming, DNS — where speed beats perfection.\n\nThink: TCP is a postal package with tracking + signature; UDP is shouting across the room.`,
+    'normalization': `DBMS normalization removes redundancy:\n\n• **1NF** — atomic values, no repeating groups.\n• **2NF** — 1NF + no partial dependency on a composite key.\n• **3NF** — 2NF + no transitive dependency.\n• **BCNF** — every determinant is a candidate key.\n\nGoal: avoid update anomalies, keep data clean. Trade-off: heavy reads can suffer, so OLAP systems often denormalize.`,
+    'operating system': `Three tips that work every time:\n\n1. **Draw timelines** for scheduling problems (Gantt charts make FCFS, SJF, RR obvious).\n2. **Memorize the deadlock conditions** (mutual exclusion, hold-and-wait, no preemption, circular wait) — you'll recognize them instantly in MCQs.\n3. **Build mental analogies**: paging = library books, semaphore = bathroom key, context switch = switching tabs.\n\nAlso: practice 5 page-replacement (FIFO/LRU/Optimal) problems by hand.`,
+    'default': `Great question! Here's how I'd break it down:\n\n1. Start with the core idea in plain language.\n2. Connect it to something you already know.\n3. Walk through a small example end-to-end.\n4. Note the common pitfalls and exam traps.\n\nWant me to go deeper on any one of these? Or try one of the suggested prompts on the left — they're great starting points.`
+  };
+
+  function findResponse(q) {
+    const L = q.toLowerCase();
+    for (const k of Object.keys(responses)) if (k !== 'default' && L.includes(k)) return responses[k];
+    return responses.default;
+  }
+
+  function appendMsg(role, html) {
+    const log = document.getElementById('chatLog');
+    const m = document.createElement('div');
+    m.className = `msg ${role}`;
+    m.innerHTML = `<div class="avatar">${role==='ai'?'AI':'You'}</div><div class="bubble">${html}</div>`;
+    log.appendChild(m);
+    log.scrollTop = log.scrollHeight;
+    return m;
+  }
+
+  function toHTML(text) {
+    // Convert simple markdown-ish text into HTML paragraphs and lists
+    const lines = text.split('\n');
+    let html = '', inList = false;
+    lines.forEach(line => {
+      line = line.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      if (/^\s*[•\-\d]/.test(line)) {
+        if (!inList) { html += '<ul style="padding-left:20px;margin-top:6px">'; inList = true; }
+        html += `<li>${line.replace(/^\s*[•\-]\s*/, '').replace(/^\s*\d+\.\s*/, '')}</li>`;
+      } else {
+        if (inList) { html += '</ul>'; inList = false; }
+        if (line.trim()) html += `<p>${line}</p>`;
+      }
+    });
+    if (inList) html += '</ul>';
+    return html;
+  }
+
+  function send() {
+    const inp = document.getElementById('chatIn');
+    const q = inp.value.trim();
+    if (!q) return;
+    appendMsg('user', `<p>${q}</p>`);
+    inp.value = '';
+    const typing = appendMsg('ai', '<div class="typing"><span></span><span></span><span></span></div>');
+    setTimeout(() => {
+      typing.querySelector('.bubble').innerHTML = toHTML(findResponse(q));
+      document.getElementById('chatLog').scrollTop = document.getElementById('chatLog').scrollHeight;
+    }, 900 + Math.random() * 700);
+  }
+
+  function useP(el) {
+    document.getElementById('chatIn').value = el.textContent.trim();
+    send();
+  }
+</script>
+</body>
+</html>

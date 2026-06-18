@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Notes Summarizer · StudyBuddy AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/pages.css" />
+</head>
+<body>
+<div id="navMount"></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebarMount"></aside>
+  <main class="main">
+    <div class="main-head reveal">
+      <div>
+        <h1>Notes <span class="grad-text">Summarizer</span></h1>
+        <p>Upload PDF, DOCX, or paste raw notes — get structured summaries, key points, formulas and exam tips.</p>
+      </div>
+      <span class="tag">12 summaries left today</span>
+    </div>
+
+    <div class="tool-grid">
+      <div class="panel glass reveal">
+        <h3>Input</h3>
+        <p class="desc">Drop a file or paste your notes below.</p>
+
+        <div id="dropzone" style="border:2px dashed var(--border-strong);border-radius:14px;padding:30px;text-align:center;cursor:pointer;transition:all .2s">
+          <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color:var(--brand-4);margin-bottom:10px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+          <div style="font-weight:600">Drag & drop PDF or DOCX</div>
+          <div class="muted" style="font-size:.85rem;margin-top:4px">or click to browse — up to 20 MB</div>
+          <input type="file" id="fileIn" style="display:none" accept=".pdf,.docx,.txt" />
+          <div style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+            <span class="tag">PDF</span><span class="tag purple">DOCX</span><span class="tag green">TXT</span>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:18px"><label>Or paste your notes</label>
+          <textarea id="notes" placeholder="Paste lecture notes, textbook excerpt, or article text…">Computer Networks form the backbone of modern communication, allowing devices to exchange information across the globe. The OSI model has 7 layers: Physical, Data Link, Network, Transport, Session, Presentation, and Application. The TCP/IP model condenses these into 4 layers. Key protocols include HTTP for web traffic, TCP for reliable transport, UDP for fast unreliable transport, and IP for routing packets. Important concepts include packet switching, congestion control, the three-way handshake (SYN, SYN-ACK, ACK), and the role of DNS in translating human-readable domain names to IP addresses. Network security relies on encryption (TLS/SSL), firewalls, and authentication.</textarea>
+        </div>
+
+        <div class="field"><label>Summary length</label>
+          <select id="len">
+            <option>Short (key points only)</option>
+            <option selected>Standard</option>
+            <option>Detailed (study mode)</option>
+          </select>
+        </div>
+
+        <button class="btn btn-primary btn-block" onclick="generateSummary()">Generate summary</button>
+      </div>
+
+      <div class="panel glass reveal">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <h3>Smart summary</h3>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-soft btn-sm" onclick="toast('Downloaded as PDF')">Download</button>
+            <button class="btn btn-soft btn-sm" onclick="toast('Saved to your library')">Save</button>
+          </div>
+        </div>
+        <div id="sumOut">
+          <div class="output-block">
+            <h4>🎯 Key points</h4>
+            <ul>
+              <li>OSI model has 7 layers; TCP/IP model has 4.</li>
+              <li>HTTP rides on TCP for reliability; UDP trades reliability for speed.</li>
+              <li>TCP uses a 3-way handshake to establish a connection.</li>
+              <li>DNS maps human-readable names to IP addresses.</li>
+              <li>Security primitives: TLS encryption, firewalls, authentication.</li>
+            </ul>
+          </div>
+          <div class="output-block">
+            <h4>📝 Short summary</h4>
+            <p>Computer networks let devices communicate worldwide using layered protocols. The OSI/TCP-IP models structure communication, while protocols like HTTP, TCP, UDP, and IP handle web traffic, reliable delivery, fast delivery, and routing respectively. Security depends on encryption and authentication.</p>
+          </div>
+          <div class="output-block">
+            <h4>📖 Detailed summary</h4>
+            <p>Networks rely on a layered architecture so each layer can be designed and improved independently. The Physical and Data Link layers move bits over wires/wireless and handle local addressing. The Network layer (IP) routes packets across networks. The Transport layer offers either reliable, ordered byte streams (TCP) or fast, unreliable datagrams (UDP). Higher layers handle sessions, data representation, and applications like HTTP, SMTP, FTP.</p>
+            <p>TCP establishes a connection with a three-way handshake (SYN → SYN-ACK → ACK), uses sequence numbers for ordering, ACKs and retransmissions for reliability, and a sliding window for flow & congestion control. DNS translates domain names like <code>example.com</code> into IP addresses through hierarchical resolution.</p>
+            <p>Modern networks are secured using TLS for encrypted transport, firewalls for access control, and authentication mechanisms (passwords, tokens, certificates).</p>
+          </div>
+          <div class="output-block">
+            <h4>🧮 Important formulas & facts</h4>
+            <ul>
+              <li>Bandwidth-delay product = Bandwidth × RTT</li>
+              <li>Throughput ≈ Window Size / RTT</li>
+              <li>OSI layers count: 7 (P-D-N-T-S-P-A)</li>
+              <li>TCP header min size: 20 bytes; IPv4 header min size: 20 bytes</li>
+            </ul>
+          </div>
+          <div class="output-block">
+            <h4>🎓 Exam tips</h4>
+            <ul>
+              <li>Memorize OSI vs TCP/IP layer mapping — it's almost guaranteed to appear.</li>
+              <li>Be ready to diagram the 3-way handshake.</li>
+              <li>Practice subnetting; questions often hide here.</li>
+              <li>Know the difference between TCP and UDP <em>by use-case</em>, not just by definition.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  mountChrome('summarizer');
+  mountSidebar('summarizer');
+
+  const dz = document.getElementById('dropzone');
+  const fi = document.getElementById('fileIn');
+  dz.addEventListener('click', () => fi.click());
+  ['dragover'].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.style.borderColor = 'var(--brand-3)'; dz.style.background = 'var(--panel)'; }));
+  ['dragleave','drop'].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.style.borderColor = 'var(--border-strong)'; dz.style.background = 'transparent'; }));
+  dz.addEventListener('drop', ev => { if (ev.dataTransfer.files[0]) { toast('File received: ' + ev.dataTransfer.files[0].name); } });
+  fi.addEventListener('change', () => { if (fi.files[0]) toast('File received: ' + fi.files[0].name); });
+
+  function generateSummary() {
+    const out = document.getElementById('sumOut');
+    out.innerHTML = '<div class="loader"></div><p class="center muted">Reading your notes and generating summary…</p>';
+    setTimeout(() => {
+      // Simulate slight regeneration with same content
+      out.innerHTML = document.querySelector('#sumOut').innerHTML; // keep same; but to feel fresh:
+      out.innerHTML = `
+        <div class="output-block"><h4>🎯 Key points</h4><ul>
+          <li>Networks use layered architectures (OSI: 7 layers, TCP/IP: 4 layers).</li>
+          <li>TCP = reliable, UDP = fast; both ride on IP.</li>
+          <li>3-way handshake establishes TCP connections.</li>
+          <li>DNS resolves domain names to IP addresses.</li>
+          <li>Security relies on TLS, firewalls, and authentication.</li>
+        </ul></div>
+        <div class="output-block"><h4>📝 Short summary</h4><p>Computer networks let devices exchange data through layered protocols. TCP/IP organizes the heavy lifting: IP routes, TCP guarantees, DNS translates, and TLS protects.</p></div>
+        <div class="output-block"><h4>📖 Detailed summary</h4>
+          <p>Layered design isolates concerns — each layer talks only to those above and below it. The Physical and Data Link layers move bits across a medium and handle local addressing (MAC). The Network layer (IP) provides global addressing and routing across heterogeneous networks. The Transport layer offers TCP (reliable, ordered, congestion-controlled) or UDP (low overhead, no guarantees). Application protocols (HTTP, SMTP, DNS) build user-facing services on top.</p>
+          <p>TCP's 3-way handshake (SYN → SYN-ACK → ACK) sets up state, while sequence numbers, ACKs, retransmissions and sliding windows ensure reliable, in-order, congestion-aware delivery. DNS uses a hierarchical resolver chain (root → TLD → authoritative) to translate names like <code>studybuddy.ai</code> to IPs.</p>
+          <p>Security: TLS encrypts data in transit; firewalls filter traffic; authentication confirms identities via passwords, tokens, or certificates.</p>
+        </div>
+        <div class="output-block"><h4>🧮 Important formulas & facts</h4><ul>
+          <li>Bandwidth-delay product = Bandwidth × RTT</li>
+          <li>Throughput ≈ Window / RTT</li>
+          <li>OSI: 7 layers (P-D-N-T-S-P-A)</li>
+          <li>TCP/IPv4 header min size = 20 bytes each</li>
+        </ul></div>
+        <div class="output-block"><h4>🎓 Exam tips</h4><ul>
+          <li>Map OSI ↔ TCP/IP layers; almost always tested.</li>
+          <li>Draw the 3-way handshake on the answer sheet.</li>
+          <li>Differentiate TCP vs UDP by use-case (Netflix vs gaming).</li>
+          <li>Subnetting practice = guaranteed marks.</li>
+        </ul></div>
+      `;
+      toast('Summary generated');
+    }, 1100);
+  }
+</script>
+</body>
+</html>

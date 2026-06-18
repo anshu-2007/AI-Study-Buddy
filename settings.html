@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Settings · StudyBuddy AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/pages.css" />
+</head>
+<body>
+<div id="navMount"></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebarMount"></aside>
+  <main class="main">
+    <div class="main-head reveal">
+      <div>
+        <h1>Settings</h1>
+        <p>Tune StudyBuddy to fit how you learn best.</p>
+      </div>
+      <button class="btn btn-primary" onclick="toast('All changes saved')">Save changes</button>
+    </div>
+
+    <div class="settings-grid">
+      <aside class="set-nav glass reveal">
+        <button class="active" onclick="showSec(this, 'profile')">👤 Profile</button>
+        <button onclick="showSec(this, 'appearance')">🎨 Appearance</button>
+        <button onclick="showSec(this, 'notifications')">🔔 Notifications</button>
+        <button onclick="showSec(this, 'privacy')">🔒 Privacy</button>
+        <button onclick="showSec(this, 'about')">ℹ️ About</button>
+      </aside>
+
+      <div>
+        <section class="set-section glass reveal" data-sec="profile">
+          <h3 style="margin-bottom:18px">Profile</h3>
+          <div style="display:flex;gap:18px;align-items:center;margin-bottom:24px">
+            <div class="avatar lg">AV</div>
+            <div>
+              <div style="font-weight:600;font-size:1.05rem">Aarav Verma</div>
+              <div class="muted"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="90f1f1e2f1e6d0e3e4e5f4e9f2e5f4f4e9bef1f9">[email&#160;protected]</a> · CSE, 3rd year</div>
+              <button class="btn btn-soft btn-sm" style="margin-top:8px" onclick="toast('Photo upload coming soon')">Change photo</button>
+            </div>
+          </div>
+          <div class="field"><label>Display name</label><input value="Aarav Verma" /></div>
+          <div class="field"><label>Email</label><input type="email" value="aarav@studybuddy.ai" /></div>
+          <div class="field"><label>Course</label>
+            <select><option selected>Engineering · Computer Science</option><option>Engineering · Electronics</option><option>Science · Data Science</option><option>MBBS</option></select>
+          </div>
+          <div class="field"><label>Target exam</label><input value="GATE 2026" /></div>
+        </section>
+
+        <section class="set-section glass reveal hidden" data-sec="appearance">
+          <h3 style="margin-bottom:18px">Appearance</h3>
+          <div class="set-row">
+            <div><div class="label">Dark mode</div><div class="desc">Toggle dark theme across the app.</div></div>
+            <div class="switch on" id="darkSwitch" onclick="toggleTheme(); this.classList.toggle('on')"></div>
+          </div>
+          <div class="set-row">
+            <div><div class="label">Accent color</div><div class="desc">Pick a theme color you love.</div></div>
+            <div class="theme-swatches">
+              <div class="theme-swatch active" style="background:linear-gradient(135deg,#4f46e5,#7c3aed)" onclick="pickSwatch(this)"></div>
+              <div class="theme-swatch" style="background:linear-gradient(135deg,#06b6d4,#22d3ee)" onclick="pickSwatch(this)"></div>
+              <div class="theme-swatch" style="background:linear-gradient(135deg,#ec4899,#f43f5e)" onclick="pickSwatch(this)"></div>
+              <div class="theme-swatch" style="background:linear-gradient(135deg,#22c55e,#84cc16)" onclick="pickSwatch(this)"></div>
+              <div class="theme-swatch" style="background:linear-gradient(135deg,#f59e0b,#ef4444)" onclick="pickSwatch(this)"></div>
+            </div>
+          </div>
+          <div class="set-row">
+            <div><div class="label">Reduce motion</div><div class="desc">Minimize animations for a calmer experience.</div></div>
+            <div class="switch" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="set-row">
+            <div><div class="label">Font size</div><div class="desc">Make text easier to read.</div></div>
+            <select class="btn btn-ghost" style="padding:8px 12px"><option>Small</option><option selected>Medium</option><option>Large</option></select>
+          </div>
+        </section>
+
+        <section class="set-section glass reveal hidden" data-sec="notifications">
+          <h3 style="margin-bottom:18px">Notifications</h3>
+          <div class="set-row">
+            <div><div class="label">Daily study reminder</div><div class="desc">Get a nudge at your preferred time.</div></div>
+            <div class="switch on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="set-row">
+            <div><div class="label">Quiz results email</div><div class="desc">Summary of every quiz you take.</div></div>
+            <div class="switch" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="set-row">
+            <div><div class="label">Streak alerts</div><div class="desc">Warn me before I lose my streak.</div></div>
+            <div class="switch on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="set-row">
+            <div><div class="label">Leaderboard updates</div><div class="desc">Weekly digest of rank changes.</div></div>
+            <div class="switch" onclick="this.classList.toggle('on')"></div>
+          </div>
+        </section>
+
+        <section class="set-section glass reveal hidden" data-sec="privacy">
+          <h3 style="margin-bottom:18px">Privacy</h3>
+          <div class="set-row">
+            <div><div class="label">Show me on leaderboard</div><div class="desc">Others can see your rank.</div></div>
+            <div class="switch on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="set-row">
+            <div><div class="label">Use my data to improve AI</div><div class="desc">Anonymous, opt-in.</div></div>
+            <div class="switch" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="set-row">
+            <div><div class="label">Download my data</div><div class="desc">Get a full export of your notes and progress.</div></div>
+            <button class="btn btn-soft btn-sm" onclick="toast('Export ready in 10 minutes')">Request export</button>
+          </div>
+          <div class="set-row">
+            <div><div class="label" style="color:var(--danger)">Delete account</div><div class="desc">Permanently removes all your data.</div></div>
+            <button class="btn btn-ghost btn-sm" style="color:var(--danger);border-color:rgba(248,113,113,.4)" onclick="toast('Account deletion requested', 'warn')">Delete</button>
+          </div>
+        </section>
+
+        <section class="set-section glass reveal hidden" data-sec="about">
+          <h3 style="margin-bottom:18px">About StudyBuddy AI</h3>
+          <p class="muted" style="line-height:1.7">StudyBuddy AI is an AI-powered learning companion built to help students learn faster, retain longer, and feel ready on exam day. Built with HTML, CSS, and modern JavaScript — designed for a delightful learning experience.</p>
+          <div class="set-row"><div class="label">Version</div><div class="muted">2.4.0 · Stable</div></div>
+          <div class="set-row"><div class="label">Build</div><div class="muted">2026.06.18</div></div>
+          <div class="set-row"><div class="label">Engine</div><div class="muted">StudyBuddy LLM (simulated)</div></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="js/app.js"></script>
+<script>
+  mountChrome('settings');
+  mountSidebar('settings');
+
+  function showSec(btn, name) {
+    document.querySelectorAll('.set-nav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.set-section').forEach(s => s.classList.toggle('hidden', s.dataset.sec !== name));
+  }
+  function pickSwatch(el) {
+    document.querySelectorAll('.theme-swatch').forEach(x => x.classList.remove('active'));
+    el.classList.add('active');
+    toast('Accent applied');
+  }
+
+  // Sync dark switch on load
+  const cur = document.documentElement.getAttribute('data-theme');
+  const sw = document.getElementById('darkSwitch');
+  if (sw) sw.classList.toggle('on', cur === 'dark');
+</script>
+</body>
+</html>

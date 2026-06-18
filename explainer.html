@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Concept Explainer · StudyBuddy AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/pages.css" />
+</head>
+<body>
+<div id="navMount"></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebarMount"></aside>
+  <main class="main">
+    <div class="main-head reveal">
+      <div>
+        <h1>AI <span class="grad-text">Concept Explainer</span></h1>
+        <p>Enter any topic and get layered explanations — from beginner to advanced — instantly.</p>
+      </div>
+      <span class="tag purple">GPT-style · simulated</span>
+    </div>
+
+    <div class="tool-grid">
+      <!-- Input panel -->
+      <div class="panel glass reveal">
+        <h3>Topic input</h3>
+        <p class="desc">Try: "Explain Machine Learning", "Photosynthesis", "Big-O notation".</p>
+        <div class="field">
+          <label>Topic</label>
+          <input id="topic" placeholder="Explain Machine Learning" value="Explain Machine Learning" />
+        </div>
+        <div class="field">
+          <label>Audience</label>
+          <select id="audience">
+            <option>School student</option>
+            <option selected>College student</option>
+            <option>Graduate / Researcher</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Style</label>
+          <select id="style">
+            <option selected>Clear with examples</option>
+            <option>Story / analogy</option>
+            <option>Technical & formal</option>
+          </select>
+        </div>
+        <button class="btn btn-primary btn-block" onclick="generateExplanation()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+          Generate Explanation
+        </button>
+
+        <div style="margin-top:24px">
+          <h4 style="font-size:.85rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-mute);margin-bottom:10px">Recent topics</h4>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <span class="tag" onclick="document.getElementById('topic').value='Explain Blockchain'" style="cursor:pointer">Blockchain</span>
+            <span class="tag purple" onclick="document.getElementById('topic').value='Explain Neural Networks'" style="cursor:pointer">Neural Networks</span>
+            <span class="tag green" onclick="document.getElementById('topic').value='Explain Recursion'" style="cursor:pointer">Recursion</span>
+            <span class="tag amber" onclick="document.getElementById('topic').value='Explain TCP/IP'" style="cursor:pointer">TCP/IP</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Output panel -->
+      <div class="panel glass reveal">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <h3>Explanation</h3>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-soft btn-sm" onclick="copyOutput()">Copy</button>
+            <button class="btn btn-soft btn-sm" onclick="toast('Saved to your notes')">Save</button>
+            <button class="btn btn-soft btn-sm" onclick="toast('Share link copied')">Share</button>
+          </div>
+        </div>
+
+        <div id="output">
+          <div class="output-block">
+            <h4>🌱 Beginner explanation <span class="pill">Level 1</span></h4>
+            <p>Machine Learning is a way of teaching computers to <strong>learn from examples</strong> instead of being told exactly what to do. Imagine showing a child hundreds of photos of cats and dogs — eventually they can tell them apart on their own. ML works the same way: you give a computer lots of data, and it figures out the patterns.</p>
+          </div>
+          <div class="output-block">
+            <h4>🌿 Intermediate explanation <span class="pill">Level 2</span></h4>
+            <p>Machine Learning is a branch of Artificial Intelligence where algorithms build mathematical models from <strong>training data</strong> to make predictions or decisions without being explicitly programmed for each task. The main families are:</p>
+            <ul>
+              <li><strong>Supervised learning</strong> — learns from labeled examples (e.g., spam vs. not spam).</li>
+              <li><strong>Unsupervised learning</strong> — discovers hidden structure (e.g., customer segments).</li>
+              <li><strong>Reinforcement learning</strong> — learns by trial, reward, and error (e.g., game-playing agents).</li>
+            </ul>
+            <p>Models are evaluated using metrics like accuracy, precision, recall, and F1-score, with techniques like cross-validation to avoid overfitting.</p>
+          </div>
+          <div class="output-block">
+            <h4>🌳 Advanced explanation <span class="pill">Level 3</span></h4>
+            <p>Formally, a learning algorithm <em>A</em> takes a training set <em>S = {(x₁, y₁), …, (xₙ, yₙ)}</em> drawn i.i.d. from an unknown distribution <em>D</em>, and outputs a hypothesis <em>h ∈ H</em> that minimizes empirical risk <em>R̂(h) = (1/n) Σ L(h(xᵢ), yᵢ)</em> while controlling generalization error via regularization or structural risk minimization.</p>
+            <p>Modern deep learning extends this by parameterizing <em>H</em> with deep neural networks optimized via stochastic gradient descent and back-propagation, often combined with techniques such as dropout, batch normalization, and self-supervised pre-training (e.g., masked language modeling) to scale to billions of parameters.</p>
+            <p><strong>Key research directions:</strong> alignment, interpretability, distribution shift, in-context learning, and efficient inference (quantization, MoE).</p>
+          </div>
+          <div class="output-block">
+            <h4>✨ Quick takeaways</h4>
+            <ul>
+              <li>ML = computers learning patterns from data.</li>
+              <li>Three flavors: supervised, unsupervised, reinforcement.</li>
+              <li>Deep learning is ML with neural networks at scale.</li>
+              <li>Generalization is the central challenge.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  mountChrome('explainer');
+  mountSidebar('explainer');
+
+  const samples = {
+    'blockchain': {
+      beginner: "A blockchain is a shared digital notebook that nobody can secretly edit. Every page (called a 'block') is sealed with a stamp and linked to the page before it, so if anyone tries to change a past page, everyone notices.",
+      intermediate: "A blockchain is a distributed, append-only ledger replicated across many nodes. New blocks bundle transactions, are validated by consensus (Proof of Work, Proof of Stake, etc.), and are chained to previous blocks via cryptographic hashes. This makes tampering computationally infeasible without controlling the majority of network power.",
+      advanced: "Formally, a blockchain B = (G, σ, ρ) is a sequence of state transitions where each block bᵢ contains transactions Tᵢ, a Merkle root committing to Tᵢ, and a hash pointer h(bᵢ₋₁). Liveness and safety depend on the consensus protocol's fault tolerance bounds (e.g., BFT requires f < n/3). Smart contracts add Turing-complete state transition functions executed by a deterministic VM, enabling decentralized applications subject to gas-bounded computation.",
+      take: ['Distributed, append-only, tamper-evident ledger.', 'Consensus replaces central trust.', 'Smart contracts add programmability.', 'Throughput vs. decentralization is the core trade-off.']
+    },
+    'neural networks': {
+      beginner: "A neural network is a stack of tiny calculators that pass numbers to each other. Each one decides how excited to get, and together they recognize patterns — like spotting a face in a photo.",
+      intermediate: "Neural networks are layered compositions of linear transformations followed by non-linear activations. Parameters (weights) are learned by minimizing a loss via backpropagation and gradient descent. Common architectures include MLPs, CNNs for images, RNNs/Transformers for sequences.",
+      advanced: "A feed-forward NN computes f(x; θ) = σL(WL σL−1(... σ1(W1 x + b1) ...) + bL). Training minimizes E[L(f(x;θ), y)] via SGD with gradients computed by reverse-mode autodiff (back-propagation). Universal approximation theorems guarantee expressivity; practical performance depends on inductive biases (convolution, attention), normalization, and optimization geometry.",
+      take: ['Layered, learnable function approximators.', 'Trained by gradient descent + backprop.', 'Architecture encodes inductive bias.', 'Scaling laws drive modern performance.']
+    },
+    'recursion': {
+      beginner: "Recursion is when a function calls itself to solve a smaller version of the same problem — like opening a Russian doll, finding a smaller doll inside, and opening that one too.",
+      intermediate: "Recursion solves a problem by reducing it to one or more smaller sub-instances and combining results. Two ingredients: a base case (stops the recursion) and a recursive case (does work and recurses). Stack frames are pushed for each call.",
+      advanced: "A recursive procedure corresponds to a fixed-point computation over a monotone functional. Tail recursion can be optimized into iteration in functional languages. Recursion depth is bounded by stack size; mutual recursion and memoization (top-down DP) extend the pattern. Master Theorem analyzes T(n) = aT(n/b) + f(n) for divide-and-conquer recurrences.",
+      take: ['A function calls itself on a smaller input.', 'Always need a base case.', 'Pairs naturally with divide-and-conquer.', 'Memoize repeated sub-problems.']
+    },
+    'tcp/ip': {
+      beginner: "TCP/IP is the set of rules that lets computers talk over the internet. IP is the address system (like a postal address) and TCP makes sure messages arrive in order and nothing is missing.",
+      intermediate: "The TCP/IP stack has 4 layers: Link, Internet (IP, routing), Transport (TCP reliable / UDP unreliable), and Application (HTTP, DNS, SMTP). TCP provides connection-oriented, byte-stream service with handshake, sequencing, retransmission, flow and congestion control.",
+      advanced: "TCP uses a 3-way handshake (SYN, SYN-ACK, ACK), sliding window for flow control, and congestion control (AIMD with slow start, fast retransmit/recovery; modern variants: CUBIC, BBR). IP provides best-effort, fragmentation-capable datagram delivery; IPv6 expands address space to 128 bits and integrates features like neighbor discovery and built-in IPsec support.",
+      take: ['IP routes packets, TCP guarantees delivery.', 'Layered design enables modularity.', 'Reliability comes from ACKs + retransmission.', 'Congestion control keeps the internet stable.']
+    }
+  };
+
+  function renderOutput(beginner, intermediate, advanced, take) {
+    document.getElementById('output').innerHTML = `
+      <div class="output-block"><h4>🌱 Beginner explanation <span class="pill">Level 1</span></h4><p>${beginner}</p></div>
+      <div class="output-block"><h4>🌿 Intermediate explanation <span class="pill">Level 2</span></h4><p>${intermediate}</p></div>
+      <div class="output-block"><h4>🌳 Advanced explanation <span class="pill">Level 3</span></h4><p>${advanced}</p></div>
+      <div class="output-block"><h4>✨ Quick takeaways</h4><ul>${take.map(t=>`<li>${t}</li>`).join('')}</ul></div>
+    `;
+  }
+
+  function generateExplanation() {
+    const topicRaw = document.getElementById('topic').value.toLowerCase();
+    const out = document.getElementById('output');
+    out.innerHTML = '<div class="loader"></div><p class="center muted">Generating layered explanation…</p>';
+    setTimeout(() => {
+      let key = Object.keys(samples).find(k => topicRaw.includes(k));
+      if (key) {
+        const s = samples[key];
+        renderOutput(s.beginner, s.intermediate, s.advanced, s.take);
+      } else {
+        // Generic generated content
+        const t = document.getElementById('topic').value.replace(/^explain\s+/i,'').trim() || 'this topic';
+        renderOutput(
+          `${t} is best understood as a system of ideas that work together to solve a real problem. Picture it like assembling a puzzle: each small piece becomes meaningful once you see how it fits with the others.`,
+          `${t} involves a structured set of concepts, mechanisms, and relationships. To understand it deeply, focus on (a) the core definitions, (b) the underlying principles that govern its behavior, and (c) how it connects to the broader field. Real-world examples and edge cases solidify intuition.`,
+          `Formally, ${t} can be modeled using rigorous abstractions involving state, transitions, and invariants. Trade-offs around correctness, performance, and scalability emerge, and current research focuses on improving efficiency, robustness, and theoretical guarantees in the presence of uncertainty.`,
+          [
+            `${t} sits at the intersection of theory and practice.`,
+            'Master the definitions before the formulas.',
+            'Use diagrams and analogies to lock intuition.',
+            'Practice with small, concrete examples first.'
+          ]
+        );
+      }
+      toast('Explanation generated');
+    }, 900);
+  }
+
+  function copyOutput() {
+    const text = document.getElementById('output').innerText;
+    navigator.clipboard.writeText(text).then(() => toast('Copied to clipboard'));
+  }
+</script>
+</body>
+</html>

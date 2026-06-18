@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Login · StudyBuddy AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/pages.css" />
+</head>
+<body>
+<div id="navMount"></div>
+
+<div class="auth-wrap">
+  <div class="blob purple b1"></div>
+  <div class="blob cyan b2"></div>
+
+  <div class="auth-card glass">
+    <div class="auth-tabs" id="authTabs">
+      <button class="active" data-tab="login">Login</button>
+      <button data-tab="signup">Sign up</button>
+      <button data-tab="forgot">Forgot</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="auth-panel" data-panel="login">
+      <h2>Welcome back, student</h2>
+      <p class="sub">Pick up where you left off and keep your streak alive.</p>
+      <form onsubmit="event.preventDefault(); fakeAuth('Welcome back, Aarav!');">
+        <div class="field"><label>Email</label><input type="email" placeholder="you@university.edu" value="aarav@studybuddy.ai" required /></div>
+        <div class="field"><label>Password</label><input type="password" placeholder="••••••••" value="demo1234" required /></div>
+        <div class="auth-extras">
+          <label style="display:flex;gap:8px;align-items:center;color:var(--text-dim)"><input type="checkbox" /> Remember me</label>
+          <a href="#" onclick="switchTab('forgot');return false;">Forgot password?</a>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Login to dashboard</button>
+        <div class="auth-divider">or continue with</div>
+        <div class="social-row">
+          <button type="button" class="btn btn-ghost" onclick="fakeAuth('Signed in with Google!')">
+            <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5.04c1.74 0 3.31.6 4.55 1.78l3.4-3.4C17.95 1.49 15.23.5 12 .5 7.31.5 3.25 3.2 1.28 7.13l3.96 3.07C6.18 7.32 8.86 5.04 12 5.04z"/><path fill="#34A853" d="M23.5 12.27c0-.81-.07-1.59-.2-2.34H12v4.43h6.46c-.28 1.49-1.12 2.75-2.39 3.6l3.85 2.98c2.25-2.08 3.58-5.15 3.58-8.67z"/><path fill="#FBBC05" d="M5.24 14.2A7.13 7.13 0 0 1 4.85 12c0-.77.13-1.52.39-2.2L1.28 6.73A11.46 11.46 0 0 0 .5 12c0 1.87.45 3.63 1.28 5.27z"/><path fill="#4285F4" d="M12 23.5c3.23 0 5.94-1.07 7.92-2.9l-3.85-2.98c-1.07.72-2.45 1.15-4.07 1.15-3.14 0-5.82-2.28-6.76-5.16L1.28 16.7C3.25 20.65 7.31 23.5 12 23.5z"/></svg>
+            Google
+          </button>
+          <button type="button" class="btn btn-ghost" onclick="fakeAuth('Signed in with GitHub!')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.27-1.69-1.27-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.68 1.25 3.34.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.45.11-3.02 0 0 .97-.31 3.18 1.18.92-.26 1.91-.39 2.89-.39.98 0 1.97.13 2.89.39 2.2-1.49 3.17-1.18 3.17-1.18.63 1.57.23 2.73.12 3.02.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.4-5.26 5.68.41.35.78 1.04.78 2.1v3.11c0 .31.21.68.79.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5z"/></svg>
+            GitHub
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- SIGNUP -->
+    <div class="auth-panel hidden" data-panel="signup">
+      <h2>Create your account</h2>
+      <p class="sub">Join 10,000+ students learning smarter with AI.</p>
+      <form onsubmit="event.preventDefault(); fakeAuth('Account created. Welcome!');">
+        <div class="field"><label>Full name</label><input placeholder="Aarav Verma" required /></div>
+        <div class="field"><label>Email</label><input type="email" placeholder="you@university.edu" required /></div>
+        <div class="field"><label>Password</label><input type="password" placeholder="At least 8 characters" required /></div>
+        <div class="field"><label>I'm studying</label>
+          <select>
+            <option>Engineering · Computer Science</option>
+            <option>Engineering · Electronics</option>
+            <option>Medicine · MBBS</option>
+            <option>Business · MBA</option>
+            <option>Science · Data Science</option>
+            <option>School · Class 11-12</option>
+          </select>
+        </div>
+        <label style="display:flex;gap:8px;align-items:center;color:var(--text-dim);font-size:.85rem;margin-bottom:14px;">
+          <input type="checkbox" required /> I agree to the Terms & Privacy Policy
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Create account</button>
+      </form>
+    </div>
+
+    <!-- FORGOT -->
+    <div class="auth-panel hidden" data-panel="forgot">
+      <h2>Reset your password</h2>
+      <p class="sub">Enter your email and we'll send a reset link.</p>
+      <form onsubmit="event.preventDefault(); toast('Reset link sent to your inbox.'); switchTab('login');">
+        <div class="field"><label>Email</label><input type="email" placeholder="you@university.edu" required /></div>
+        <button type="submit" class="btn btn-primary btn-block">Send reset link</button>
+        <p style="text-align:center;margin-top:16px;font-size:.88rem;color:var(--text-dim)">
+          Remembered it? <a href="#" onclick="switchTab('login');return false;" style="color:var(--brand-4)">Back to login</a>
+        </p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="footMount"></div>
+
+<script src="js/app.js"></script>
+<script>
+  mountChrome('');
+  function switchTab(tab) {
+    document.querySelectorAll('#authTabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('.auth-panel').forEach(p => p.classList.toggle('hidden', p.dataset.panel !== tab));
+  }
+  document.querySelectorAll('#authTabs button').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  function fakeAuth(msg) {
+    toast(msg);
+    setTimeout(() => location.href = 'dashboard.html', 800);
+  }
+</script>
+</body>
+</html>

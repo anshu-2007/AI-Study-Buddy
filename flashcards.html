@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Flashcards · StudyBuddy AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/pages.css" />
+</head>
+<body>
+<div id="navMount"></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebarMount"></aside>
+  <main class="main">
+    <div class="main-head reveal">
+      <div>
+        <h1>Smart <span class="grad-text">Flashcards</span></h1>
+        <p>Tap a card to flip. Use ← → to navigate, S to shuffle, F to flip.</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <select id="subject" onchange="loadDeck()" class="btn btn-ghost" style="padding:10px 14px">
+          <option>Computer Networks</option>
+          <option>DBMS</option>
+          <option>Artificial Intelligence</option>
+          <option>Operating Systems</option>
+        </select>
+        <span class="tag purple" id="deckCount">15 cards</span>
+      </div>
+    </div>
+
+    <div class="flash-stage reveal">
+      <div id="card" class="flashcard" onclick="this.classList.toggle('flipped')">
+        <div class="inner">
+          <div class="face front">
+            <div>
+              <small style="opacity:.8;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase">Question</small>
+              <h3 id="frontText" style="margin-top:10px">Loading…</h3>
+              <p style="margin-top:14px;opacity:.85;font-size:.85rem">Click card to reveal answer</p>
+            </div>
+          </div>
+          <div class="face back">
+            <div>
+              <small class="muted" style="font-size:.8rem;letter-spacing:.1em;text-transform:uppercase">Answer</small>
+              <p id="backText" style="margin-top:10px;font-size:1.05rem">…</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flash-controls reveal">
+      <button class="btn btn-ghost" onclick="prevCard()">← Previous</button>
+      <button class="btn btn-soft" onclick="shuffle()">🔀 Shuffle</button>
+      <button class="btn btn-soft" onclick="document.getElementById('card').classList.toggle('flipped')">Flip</button>
+      <button class="btn btn-soft" onclick="markKnown()">✓ Got it</button>
+      <button class="btn btn-soft" onclick="markRetry()">↻ Review later</button>
+      <button class="btn btn-primary" onclick="nextCard()">Next →</button>
+    </div>
+
+    <div style="text-align:center;margin-top:18px;color:var(--text-dim)" class="reveal">
+      Card <strong id="idxNow" style="color:var(--text)">1</strong> of <strong id="idxTot">15</strong> · Mastered <strong style="color:var(--success)" id="mastered">0</strong>
+    </div>
+
+    <!-- Study mode preview -->
+    <div class="chart-row" style="margin-top:40px">
+      <div class="glass reveal" style="padding:22px;border-radius:var(--radius)">
+        <h3 style="margin-bottom:14px">Study modes</h3>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+          <div class="output-block" style="margin:0;text-align:center;cursor:pointer" onclick="toast('Switched to Browse')"><div style="font-size:1.5rem">📖</div><div style="font-weight:600;margin-top:4px">Browse</div><div class="muted" style="font-size:.8rem">View at your own pace</div></div>
+          <div class="output-block" style="margin:0;text-align:center;cursor:pointer" onclick="toast('Switched to Spaced Repetition')"><div style="font-size:1.5rem">⏱️</div><div style="font-weight:600;margin-top:4px">Spaced</div><div class="muted" style="font-size:.8rem">Smart re-review intervals</div></div>
+          <div class="output-block" style="margin:0;text-align:center;cursor:pointer" onclick="toast('Switched to Test mode')"><div style="font-size:1.5rem">🎯</div><div style="font-weight:600;margin-top:4px">Test</div><div class="muted" style="font-size:.8rem">Type answers, get graded</div></div>
+        </div>
+      </div>
+      <div class="glass reveal" style="padding:22px;border-radius:var(--radius)">
+        <h3 style="margin-bottom:12px">Deck progress</h3>
+        <div style="margin-bottom:10px;display:flex;justify-content:space-between"><span class="muted">Mastered</span><span id="mTxt">0 / 15</span></div>
+        <div class="progress"><span id="deckProg" style="width:0%"></span></div>
+        <div style="margin-top:18px;display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;justify-content:space-between"><span class="muted">Streak this session</span><strong id="streak">0</strong></div>
+          <div style="display:flex;justify-content:space-between"><span class="muted">Time spent</span><strong id="elapsed">0s</strong></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  mountChrome('flashcards');
+  mountSidebar('flashcards');
+
+  const decks = {
+    'Computer Networks': [
+      ['What does TCP stand for?', 'Transmission Control Protocol — provides reliable, ordered, connection-oriented delivery.'],
+      ['What is the OSI model layer count?', '7 layers: Physical, Data Link, Network, Transport, Session, Presentation, Application.'],
+      ['What is DNS used for?', 'Translating human-readable domain names into IP addresses.'],
+      ['Define latency vs bandwidth.', 'Latency = delay before data starts moving. Bandwidth = max data rate of a channel.'],
+      ['What is a 3-way handshake?', 'TCP connection setup: SYN → SYN-ACK → ACK.'],
+      ['Difference between TCP and UDP?', 'TCP is reliable, ordered, slower. UDP is unreliable, unordered, faster.'],
+      ['What is a subnet mask?', 'A bitmask that splits an IP address into network and host portions.'],
+      ['What is NAT?', 'Network Address Translation — maps private IPs to a public IP for internet access.'],
+      ['What does HTTPS provide?', 'Encrypted HTTP via TLS for confidentiality, integrity, and authentication.'],
+      ['What is a packet?', 'A formatted unit of data carrying header (metadata) + payload (actual data).'],
+      ['What is congestion control?', 'Mechanisms (slow start, AIMD) that prevent network overload.'],
+      ['What is the role of a router?', 'Forwards packets between different networks using IP addresses.'],
+      ['Define MAC address.', 'A 48-bit hardware address unique to a NIC, used at the Data Link layer.'],
+      ['What is the use of ARP?', 'Resolves an IP address to a MAC address on a local network.'],
+      ['What is bandwidth-delay product?', 'Bandwidth × Round-Trip Time — capacity of the network "pipe".']
+    ],
+    'DBMS': [
+      ['What is normalization?', 'Organizing data to reduce redundancy and improve integrity.'],
+      ['Define primary key.', 'A unique, non-null identifier for each row in a table.'],
+      ['What is a foreign key?', 'A column referencing the primary key of another table to enforce relationships.'],
+      ['What are ACID properties?', 'Atomicity, Consistency, Isolation, Durability — guarantees of reliable transactions.'],
+      ['Difference between DELETE and TRUNCATE?', 'DELETE removes rows (logged, can be rolled back); TRUNCATE empties table fast (minimal logging).'],
+      ['What is an index?', 'A data structure (e.g., B-tree) speeding up read queries at the cost of write overhead.'],
+      ['Define JOIN types.', 'INNER, LEFT, RIGHT, FULL OUTER — control which unmatched rows are kept.'],
+      ['What is denormalization?', 'Deliberately adding redundancy to speed up reads in OLAP workloads.'],
+      ['What is a view?', 'A stored query that behaves like a virtual table.'],
+      ['Explain transaction isolation levels.', 'Read Uncommitted, Read Committed, Repeatable Read, Serializable — increasing strictness.']
+    ],
+    'Artificial Intelligence': [
+      ['Define AI.', 'Building systems that perform tasks requiring human-like intelligence: perception, reasoning, learning.'],
+      ['What is supervised learning?', 'Learning from labeled (input, output) pairs to make predictions.'],
+      ['What is a neural network?', 'A layered model of weighted sums + non-linear activations that learns from data.'],
+      ['What is backpropagation?', 'Algorithm computing gradients of loss w.r.t. weights via the chain rule.'],
+      ['What is reinforcement learning?', 'An agent learns a policy by interacting with an environment and receiving rewards.'],
+      ['What is overfitting?', 'Model memorizes training data and fails to generalize to new data.'],
+      ['Define gradient descent.', 'Iterative optimization that updates parameters opposite to the loss gradient.'],
+      ['What is a Transformer?', 'A sequence model based on self-attention; foundation of modern LLMs.'],
+      ['What does NLP stand for?', 'Natural Language Processing — teaching machines to understand and generate language.'],
+      ['What is the Turing Test?', 'A test of a machine\'s ability to exhibit intelligent behavior indistinguishable from a human.']
+    ],
+    'Operating Systems': [
+      ['What is a process?', 'A program in execution with its own address space and resources.'],
+      ['Process vs thread?', 'Process = isolated address space; Thread = lightweight execution within a process sharing memory.'],
+      ['What is a system call?', 'An interface for user programs to request services from the OS kernel.'],
+      ['Define deadlock.', 'A state where two or more processes wait forever for resources held by each other.'],
+      ['What is virtual memory?', 'An abstraction giving each process a large, contiguous address space via paging.'],
+      ['Explain context switch.', 'Saving one process/thread state and loading another — necessary for multitasking.'],
+      ['What is a semaphore?', 'A synchronization primitive that controls access to a shared resource via counters.'],
+      ['What is paging?', 'Dividing memory into fixed-size pages mapped to physical frames via a page table.'],
+      ['Round Robin scheduling?', 'Each process gets a time slice in turn; simple and fair for time-sharing.'],
+      ['What is a kernel?', 'The core of an OS managing CPU, memory, devices, and providing system services.']
+    ]
+  };
+
+  let deck = [], idx = 0, mastered = 0, retry = [], streak = 0, start = Date.now();
+
+  function loadDeck() {
+    deck = decks[document.getElementById('subject').value].slice();
+    idx = 0; mastered = 0; retry = []; streak = 0;
+    document.getElementById('idxTot').textContent = deck.length;
+    document.getElementById('deckCount').textContent = `${deck.length} cards`;
+    render();
+  }
+
+  function render() {
+    const c = document.getElementById('card');
+    c.classList.remove('flipped');
+    document.getElementById('frontText').textContent = deck[idx][0];
+    document.getElementById('backText').textContent = deck[idx][1];
+    document.getElementById('idxNow').textContent = idx + 1;
+    document.getElementById('mastered').textContent = mastered;
+    document.getElementById('mTxt').textContent = `${mastered} / ${deck.length}`;
+    document.getElementById('deckProg').style.width = `${(mastered/deck.length)*100}%`;
+    document.getElementById('streak').textContent = streak;
+  }
+
+  function nextCard() { idx = (idx + 1) % deck.length; render(); }
+  function prevCard() { idx = (idx - 1 + deck.length) % deck.length; render(); }
+  function shuffle() { deck = deck.sort(() => Math.random() - .5); idx = 0; render(); toast('Deck shuffled'); }
+  function markKnown() { mastered = Math.min(deck.length, mastered + 1); streak++; toast('+1 mastered'); nextCard(); }
+  function markRetry() { retry.push(deck[idx]); streak = 0; nextCard(); }
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') nextCard();
+    if (e.key === 'ArrowLeft') prevCard();
+    if (e.key.toLowerCase() === 'f') document.getElementById('card').classList.toggle('flipped');
+    if (e.key.toLowerCase() === 's') shuffle();
+  });
+
+  // Elapsed timer
+  setInterval(() => {
+    const s = Math.floor((Date.now() - start) / 1000);
+    document.getElementById('elapsed').textContent = s < 60 ? `${s}s` : `${Math.floor(s/60)}m ${s%60}s`;
+  }, 1000);
+
+  loadDeck();
+</script>
+</body>
+</html>

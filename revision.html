@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Revision Assistant · StudyBuddy AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/pages.css" />
+</head>
+<body>
+<div id="navMount"></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebarMount"></aside>
+  <main class="main">
+    <div class="main-head reveal">
+      <div>
+        <h1>Smart <span class="grad-text">Revision</span> Assistant</h1>
+        <p>Pick a subject — get quick revision notes, key concepts, probable questions, and last-minute tips.</p>
+      </div>
+      <select id="rsubject" class="btn btn-ghost" style="padding:10px 14px" onchange="loadRevision()">
+        <option>Machine Learning</option>
+        <option>DBMS</option>
+        <option>Operating Systems</option>
+        <option>Computer Networks</option>
+        <option>Data Structures</option>
+      </select>
+    </div>
+
+    <div class="tool-grid">
+      <div class="panel glass reveal">
+        <h3>⚡ Quick revision notes</h3>
+        <div id="quickNotes" class="output-block" style="margin-top:14px"></div>
+        <div class="output-actions">
+          <button class="btn btn-soft btn-sm" onclick="toast('Downloaded as PDF')">📥 Download PDF</button>
+          <button class="btn btn-soft btn-sm" onclick="toast('Saved')">⭐ Save</button>
+          <button class="btn btn-soft btn-sm" onclick="window.print()">🖨️ Print</button>
+        </div>
+      </div>
+      <div class="panel glass reveal">
+        <h3>🔑 Key concepts</h3>
+        <div id="keyConcepts" style="margin-top:14px"></div>
+      </div>
+    </div>
+
+    <div class="tool-grid" style="margin-top:20px">
+      <div class="panel glass reveal">
+        <h3>📝 Important questions</h3>
+        <ol id="impQ" style="margin-top:14px;padding-left:20px;line-height:1.9;color:var(--text-dim)"></ol>
+      </div>
+      <div class="panel glass reveal" style="background:linear-gradient(135deg, rgba(251,191,36,.08), rgba(248,113,113,.08))">
+        <h3>🚀 Last-minute tips</h3>
+        <ul id="tips" style="margin-top:14px;padding-left:20px;line-height:1.9;color:var(--text-dim)"></ul>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  mountChrome('revision');
+  mountSidebar('revision');
+
+  const data = {
+    'Machine Learning': {
+      notes: `ML enables computers to learn patterns from data without explicit programming. Three core paradigms: <strong>supervised</strong> (labeled data → prediction), <strong>unsupervised</strong> (find structure), <strong>reinforcement</strong> (learn by reward). Models minimize a loss function via optimization (typically SGD). Key challenge: generalization — the model must work on unseen data, not just memorize the training set.`,
+      concepts: [
+        ['Bias-Variance Trade-off', 'High bias = underfit; high variance = overfit. Balance via regularization.'],
+        ['Loss Function', 'A scalar measuring prediction error (MSE, cross-entropy).'],
+        ['Gradient Descent', 'Iterative optimizer moving opposite to the loss gradient.'],
+        ['Cross-Validation', 'K-fold splits to estimate generalization performance.'],
+        ['Regularization', 'L1 (sparse) and L2 (small weights) reduce overfitting.'],
+        ['Activation Functions', 'ReLU, Sigmoid, Softmax — introduce non-linearity.']
+      ],
+      questions: [
+        'Explain the bias-variance trade-off with an example.',
+        'Compare L1 and L2 regularization. When would you prefer each?',
+        'Derive the gradient descent update rule for linear regression.',
+        'What causes vanishing gradients and how do we mitigate them?',
+        'Explain k-fold cross-validation and why it matters.',
+        'Compare bagging vs boosting; give one algorithm for each.',
+        'What is the curse of dimensionality?'
+      ],
+      tips: [
+        'Diagram the perceptron, then the multi-layer perceptron — visual memory > rote memory.',
+        'Memorize the bias-variance picture; many MCQs hide here.',
+        'Always state both the loss + the optimizer in your answers.',
+        'Practice 2-3 numerical questions on linear regression and KNN.',
+        'Review confusion matrix → precision/recall/F1 derivations.'
+      ]
+    },
+    'DBMS': {
+      notes: `A DBMS organizes data into tables linked by keys, supports SQL for queries, and guarantees ACID properties on transactions. Normalization removes redundancy; indexes accelerate reads. Concurrency control (locks, MVCC) keeps multiple users consistent.`,
+      concepts: [
+        ['ACID', 'Atomicity, Consistency, Isolation, Durability of transactions.'],
+        ['Normalization', '1NF → 2NF → 3NF → BCNF — remove dependency anomalies.'],
+        ['Indexes', 'B-Tree / Hash structures that speed reads at write cost.'],
+        ['Joins', 'INNER, LEFT, RIGHT, FULL — control unmatched-row behavior.'],
+        ['Transactions', 'Logical unit of work — commit or rollback atomically.'],
+        ['Isolation Levels', 'Read Uncommitted → Serializable, increasing strictness.']
+      ],
+      questions: [
+        'Normalize the given relation up to BCNF and explain each step.',
+        'Differentiate INNER JOIN, LEFT JOIN and OUTER JOIN with examples.',
+        'Explain ACID properties; illustrate isolation with a concurrency example.',
+        'When would you choose denormalization?',
+        'Write a SQL query to find the second-highest salary.',
+        'Explain B-tree vs Hash indexes — pros and cons.',
+        'What is two-phase locking?'
+      ],
+      tips: [
+        'For normalization questions: identify functional dependencies first.',
+        'Memorize the canonical "2nd highest salary" query patterns.',
+        'Draw E-R diagrams; they make hard schema questions trivial.',
+        'Practice transaction schedules for serializability questions.',
+        'Distinguish DELETE vs TRUNCATE vs DROP — common trap.'
+      ]
+    },
+    'Operating Systems': {
+      notes: `An OS manages CPU, memory, I/O, and provides system services to user programs. Core abstractions: process, thread, virtual memory, file system. Schedulers decide who runs; synchronization primitives prevent races and deadlocks.`,
+      concepts: [
+        ['Process vs Thread', 'Process = isolated; thread = lightweight within a process.'],
+        ['Scheduling', 'FCFS, SJF, Round Robin, Priority, Multilevel Feedback.'],
+        ['Deadlock', '4 conditions: mutual exclusion, hold-and-wait, no preemption, circular wait.'],
+        ['Virtual Memory', 'Paging gives each process a large contiguous address space.'],
+        ['Semaphore', 'Counter-based synchronization (wait/signal).'],
+        ['Page Replacement', 'FIFO, LRU, Optimal — manage limited frames.']
+      ],
+      questions: [
+        'Compare FCFS, SJF and Round Robin scheduling with Gantt charts.',
+        'State and prove the 4 conditions for deadlock.',
+        'Explain LRU page replacement with an example sequence.',
+        'Difference between paging and segmentation?',
+        'What is a critical section problem? Solve using semaphores.',
+        'Explain context switching steps in detail.',
+        'How does the OS handle a system call?'
+      ],
+      tips: [
+        'Draw Gantt charts on the answer sheet — examiners love them.',
+        'Memorize deadlock prevention strategies one-liners.',
+        'Practice 5 page-replacement numericals — same question every year.',
+        'Use analogies: semaphore = bathroom key, mutex = single-occupancy washroom.',
+        'Know the difference between preemptive and non-preemptive scheduling.'
+      ]
+    },
+    'Computer Networks': {
+      notes: `Networks let devices communicate using layered protocols. The OSI model (7 layers) is conceptual; TCP/IP (4 layers) is what the internet actually runs. Reliable delivery comes from TCP; routing from IP; naming from DNS; security from TLS.`,
+      concepts: [
+        ['OSI vs TCP/IP', '7 conceptual layers vs 4 practical layers.'],
+        ['TCP', 'Reliable, ordered, connection-oriented, congestion-controlled.'],
+        ['UDP', 'Connectionless, low-overhead, no guarantees.'],
+        ['IP', 'Best-effort packet delivery + global addressing.'],
+        ['DNS', 'Hierarchical name → IP resolution.'],
+        ['TLS', 'Encrypts traffic; handshake establishes session keys.']
+      ],
+      questions: [
+        'Describe the 3-way handshake of TCP.',
+        'Compare TCP and UDP — use-case based.',
+        'How does DNS resolve a domain name?',
+        'Explain CSMA/CD vs CSMA/CA.',
+        'Subnetting: given 192.168.1.0/26, list subnets.',
+        'Differentiate IPv4 and IPv6.',
+        'Explain sliding window protocol for flow control.'
+      ],
+      tips: [
+        'Map OSI layers to real-world protocols (HTTP→L7, IP→L3, etc.).',
+        'Subnetting practice — guaranteed marks.',
+        'Draw the TCP handshake diagram.',
+        'Know default port numbers (HTTP 80, HTTPS 443, DNS 53, SSH 22).',
+        'Distinguish circuit vs packet switching with examples.'
+      ]
+    },
+    'Data Structures': {
+      notes: `Data structures organize data for efficient access and modification. Arrays/Lists give O(1) index; stacks/queues give LIFO/FIFO; trees give logarithmic search; hash tables give O(1) average lookup. Graphs model relationships; algorithms include BFS, DFS, Dijkstra, MST.`,
+      concepts: [
+        ['Arrays vs Linked Lists', 'Arrays: O(1) index, O(n) insert. LL: O(1) insert, O(n) search.'],
+        ['Stack & Queue', 'LIFO (function calls) vs FIFO (task scheduling).'],
+        ['Tree / BST', 'Hierarchical; balanced BST gives O(log n) operations.'],
+        ['Heap', 'Complete binary tree, min/max root — priority queues.'],
+        ['Hash Table', 'Average O(1) lookup via hashing + collision handling.'],
+        ['Graph Traversal', 'BFS uses queue, DFS uses stack/recursion.']
+      ],
+      questions: [
+        'Compare arrays and linked lists in time/space.',
+        'Implement a stack using two queues (or vice versa).',
+        'Explain AVL rotation cases with examples.',
+        'Difference between BFS and DFS; when to use each?',
+        'Explain Dijkstra\'s algorithm and its complexity.',
+        'What is the time complexity of insertion in min-heap?',
+        'Handle hash collisions: chaining vs open addressing.'
+      ],
+      tips: [
+        'Always state time AND space complexity in your answer.',
+        'Practice 1 tree traversal and 1 graph traversal daily.',
+        'Memorize BST insert/delete cases with diagrams.',
+        'Heaps + priority queue questions repeat across years.',
+        'Code at least 3 sorting algorithms (merge, quick, heap) by hand.'
+      ]
+    }
+  };
+
+  function loadRevision() {
+    const sub = document.getElementById('rsubject').value;
+    const d = data[sub];
+    document.getElementById('quickNotes').innerHTML = `<p>${d.notes}</p>`;
+    document.getElementById('keyConcepts').innerHTML = d.concepts.map(([n, desc]) => `
+      <div style="display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">
+        <div style="width:30px;height:30px;border-radius:8px;background:rgba(124,58,237,.18);display:grid;place-items:center;flex-shrink:0;color:var(--brand-4);font-weight:700">${n[0]}</div>
+        <div><div style="font-weight:600;font-size:.95rem">${n}</div><div class="muted" style="font-size:.85rem">${desc}</div></div>
+      </div>`).join('');
+    document.getElementById('impQ').innerHTML = d.questions.map(q => `<li>${q}</li>`).join('');
+    document.getElementById('tips').innerHTML = d.tips.map(t => `<li>${t}</li>`).join('');
+  }
+
+  loadRevision();
+</script>
+</body>
+</html>

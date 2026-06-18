@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard · StudyBuddy AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/pages.css" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div id="navMount"></div>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebarMount"></aside>
+
+  <main class="main">
+    <div class="main-head reveal">
+      <div>
+        <h1>Welcome back, <span class="grad-text">Aarav</span> 👋</h1>
+        <p>You're on a 7-day streak. Keep the momentum going — your weekly goal is 80% done.</p>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <span class="streak-ribbon">🔥 7-day streak</span>
+        <div class="search-box" style="min-width:260px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input placeholder="Search topics, notes, quizzes…" />
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI -->
+    <div class="kpi-grid">
+      <div class="kpi glass glass-hover reveal">
+        <div class="label"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span> Topics Learned</div>
+        <div class="num" data-count="48">0</div>
+        <div class="delta">▲ 6 this week</div>
+      </div>
+      <div class="kpi glass glass-hover reveal">
+        <div class="label"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span> Quizzes Completed</div>
+        <div class="num" data-count="32">0</div>
+        <div class="delta">▲ 4 this week</div>
+      </div>
+      <div class="kpi glass glass-hover reveal">
+        <div class="label"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span> Study Hours</div>
+        <div class="num" data-count="86" data-suffix="h">0</div>
+        <div class="delta">▲ 11h this week</div>
+      </div>
+      <div class="kpi glass glass-hover reveal">
+        <div class="label"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></span> Flashcards Reviewed</div>
+        <div class="num" data-count="412">0</div>
+        <div class="delta">▲ 58 this week</div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="chart-row">
+      <div class="chart-card glass reveal">
+        <h3>Weekly progress</h3>
+        <p class="ch-sub">Study hours and quiz scores across the past 7 days.</p>
+        <canvas id="weekChart" height="220"></canvas>
+      </div>
+      <div class="chart-card glass reveal">
+        <h3>Subject performance</h3>
+        <p class="ch-sub">Average quiz accuracy by subject.</p>
+        <canvas id="subjChart" height="220"></canvas>
+      </div>
+    </div>
+
+    <!-- Badges + Quote -->
+    <div class="chart-row" style="grid-template-columns: 1.6fr 1fr">
+      <div class="glass reveal" style="padding:22px;border-radius:var(--radius)">
+        <h3 style="margin-bottom:16px">Your badges</h3>
+        <div class="badges-grid">
+          <div class="badge-card glass">
+            <div class="emoji">🎓</div>
+            <div><div class="name">Beginner Learner</div><div class="desc">Completed 10 topics</div></div>
+          </div>
+          <div class="badge-card glass">
+            <div class="emoji" style="background:var(--grad-2)">🏆</div>
+            <div><div class="name">Quiz Master</div><div class="desc">Scored 90%+ on 5 quizzes</div></div>
+          </div>
+          <div class="badge-card glass">
+            <div class="emoji" style="background:var(--grad-1)">🔥</div>
+            <div><div class="name">Consistency Champ</div><div class="desc">7-day streak unlocked</div></div>
+          </div>
+          <div class="badge-card glass" style="opacity:.55">
+            <div class="emoji" style="background:#475569">⭐</div>
+            <div><div class="name">Top of Class</div><div class="desc">Reach top 10 leaderboard</div></div>
+          </div>
+          <div class="badge-card glass" style="opacity:.55">
+            <div class="emoji" style="background:#475569">📚</div>
+            <div><div class="name">Scholar</div><div class="desc">Summarize 100 notes</div></div>
+          </div>
+          <div class="badge-card glass" style="opacity:.55">
+            <div class="emoji" style="background:#475569">🚀</div>
+            <div><div class="name">Speed Learner</div><div class="desc">Finish a quiz under 2 min</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="quote-card reveal">
+        <span class="tag" style="background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.3)">Daily motivation</span>
+        <p style="margin-top:14px">"The expert in anything was once a beginner who refused to give up."</p>
+        <div class="author">— Helen Hayes</div>
+        <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+          <a href="quiz.html" class="btn btn-ghost" style="background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.3);color:#fff">Take a quick quiz</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Activity + Leaderboard -->
+    <div class="chart-row">
+      <div class="activity glass reveal">
+        <h3 style="margin-bottom:12px">Recent activity</h3>
+        <div class="activity-item">
+          <div class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="body"><div class="t">Completed quiz: Operating Systems</div><div class="s">Scored 8/10 · Medium difficulty</div></div>
+          <div class="time">12 min ago</div>
+        </div>
+        <div class="activity-item">
+          <div class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+          <div class="body"><div class="t">Summarized notes: Computer Networks</div><div class="s">12 key points · 4 formulas extracted</div></div>
+          <div class="time">2 hr ago</div>
+        </div>
+        <div class="activity-item">
+          <div class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div>
+          <div class="body"><div class="t">Chatted with AI Tutor</div><div class="s">Topic: Backpropagation in Neural Networks</div></div>
+          <div class="time">Yesterday</div>
+        </div>
+        <div class="activity-item">
+          <div class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></div>
+          <div class="body"><div class="t">Reviewed 24 flashcards: DBMS</div><div class="s">Accuracy 92% · 6 marked for re-review</div></div>
+          <div class="time">Yesterday</div>
+        </div>
+        <div class="activity-item">
+          <div class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg></div>
+          <div class="body"><div class="t">Generated explanation: Machine Learning</div><div class="s">Beginner → Advanced levels</div></div>
+          <div class="time">2 days ago</div>
+        </div>
+      </div>
+
+      <div class="glass reveal" style="padding:22px;border-radius:var(--radius)">
+        <h3 style="margin-bottom:12px">Leaderboard <span class="tag purple" style="font-size:.7rem">This week</span></h3>
+        <div class="leader-row"><div class="rank">1</div><div style="display:flex;gap:10px;align-items:center"><div class="avatar" style="background:var(--grad-3)">SP</div><div><strong>Sneha Patel</strong><br/><small class="muted">Data Science</small></div></div><div style="font-weight:600">1,420 XP</div><div class="tag green">+12%</div></div>
+        <div class="leader-row"><div class="rank">2</div><div style="display:flex;gap:10px;align-items:center"><div class="avatar" style="background:var(--grad-2)">DR</div><div><strong>Dev Raj</strong><br/><small class="muted">CSE</small></div></div><div style="font-weight:600">1,360 XP</div><div class="tag green">+8%</div></div>
+        <div class="leader-row me"><div class="rank">3</div><div style="display:flex;gap:10px;align-items:center"><div class="avatar">AV</div><div><strong>You (Aarav)</strong><br/><small class="muted">CSE</small></div></div><div style="font-weight:600">1,280 XP</div><div class="tag green">+15%</div></div>
+        <div class="leader-row"><div class="rank">4</div><div style="display:flex;gap:10px;align-items:center"><div class="avatar" style="background:var(--grad-1)">MK</div><div><strong>Manav Kapoor</strong><br/><small class="muted">ECE</small></div></div><div style="font-weight:600">1,140 XP</div><div class="tag amber">+3%</div></div>
+        <div class="leader-row"><div class="rank">5</div><div style="display:flex;gap:10px;align-items:center"><div class="avatar" style="background:var(--grad-2)">RN</div><div><strong>Riya Nair</strong><br/><small class="muted">MBBS</small></div></div><div style="font-weight:600">1,080 XP</div><div class="tag green">+6%</div></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  mountChrome('dashboard');
+  mountSidebar('dashboard');
+
+  // Count-up
+  document.querySelectorAll('[data-count]').forEach(el => countUp(el, parseInt(el.dataset.count, 10)));
+
+  // Charts
+  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+  const tColor = isLight ? '#0f172a' : '#e8ecff';
+  const gColor = isLight ? 'rgba(15,23,42,.08)' : 'rgba(255,255,255,.08)';
+
+  const ctx1 = document.getElementById('weekChart');
+  new Chart(ctx1, {
+    type: 'line',
+    data: {
+      labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+      datasets: [
+        {
+          label: 'Study hours',
+          data: [2.5, 3, 1.8, 4, 2.2, 5, 3.5],
+          borderColor: '#7c3aed',
+          backgroundColor: (ctx) => {
+            const g = ctx.chart.ctx.createLinearGradient(0,0,0,220);
+            g.addColorStop(0,'rgba(124,58,237,.5)'); g.addColorStop(1,'rgba(124,58,237,0)');
+            return g;
+          },
+          fill: true, tension: .4, borderWidth: 3, pointRadius: 4, pointBackgroundColor: '#7c3aed'
+        },
+        {
+          label: 'Quiz score (avg)',
+          data: [70, 78, 65, 82, 76, 90, 85],
+          borderColor: '#22d3ee', backgroundColor: 'rgba(34,211,238,.1)',
+          fill: false, tension: .4, borderWidth: 3, pointRadius: 4, pointBackgroundColor: '#22d3ee', yAxisID: 'y1'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { labels: { color: tColor } } },
+      scales: {
+        x: { grid: { color: gColor }, ticks: { color: tColor } },
+        y: { beginAtZero: true, grid: { color: gColor }, ticks: { color: tColor }, title: { display: true, text: 'Hours', color: tColor } },
+        y1: { beginAtZero: true, position: 'right', grid: { display: false }, ticks: { color: tColor }, max: 100, title: { display: true, text: 'Score %', color: tColor } }
+      }
+    }
+  });
+
+  const ctx2 = document.getElementById('subjChart');
+  new Chart(ctx2, {
+    type: 'radar',
+    data: {
+      labels: ['ML','DBMS','OS','Networks','DSA','Math'],
+      datasets: [{
+        label: 'Accuracy %',
+        data: [88, 76, 82, 70, 91, 80],
+        backgroundColor: 'rgba(124,58,237,.25)',
+        borderColor: '#a78bfa', pointBackgroundColor: '#7c3aed', borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { labels: { color: tColor } } },
+      scales: {
+        r: { angleLines: { color: gColor }, grid: { color: gColor }, pointLabels: { color: tColor }, ticks: { color: tColor, backdropColor: 'transparent' }, suggestedMin: 0, suggestedMax: 100 }
+      }
+    }
+  });
+</script>
+</body>
+</html>

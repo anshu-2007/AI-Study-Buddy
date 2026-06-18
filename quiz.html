@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Quiz Generator · StudyBuddy AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/pages.css" />
+</head>
+<body>
+<div id="navMount"></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebarMount"></aside>
+  <main class="main">
+    <div class="main-head reveal">
+      <div>
+        <h1>Quiz <span class="grad-text">Generator</span></h1>
+        <p>Pick a topic and difficulty — the AI builds a fresh MCQ quiz with a timer and instant grading.</p>
+      </div>
+    </div>
+
+    <!-- Setup -->
+    <div id="setup" class="panel glass reveal" style="max-width:680px;margin:0 auto">
+      <h3>Set up your quiz</h3>
+      <p class="desc">10 multiple-choice questions, timed.</p>
+      <div class="field"><label>Topic</label>
+        <input id="qTopic" value="Machine Learning" />
+      </div>
+      <div class="field"><label>Difficulty</label>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-soft diff-btn" data-d="Easy">Easy</button>
+          <button class="btn btn-soft diff-btn active" data-d="Medium">Medium</button>
+          <button class="btn btn-soft diff-btn" data-d="Hard">Hard</button>
+        </div>
+      </div>
+      <div class="field"><label>Time per question</label>
+        <select id="qTime">
+          <option value="20">20 seconds</option>
+          <option value="30" selected>30 seconds</option>
+          <option value="45">45 seconds</option>
+          <option value="60">60 seconds</option>
+        </select>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="startQuiz()">Start quiz</button>
+    </div>
+
+    <!-- Quiz play -->
+    <div id="play" class="hidden">
+      <div class="quiz-bar">
+        <div class="meta">
+          <span>Question <strong id="qNum">1</strong>/<strong id="qTot">10</strong></span>
+          <span>Difficulty <strong id="qDiff">Medium</strong></span>
+        </div>
+        <div class="meta">
+          <span>Time left <strong id="qTimer">00:30</strong></span>
+          <span>Score <strong id="qScore">0</strong></span>
+        </div>
+      </div>
+      <div class="progress"><span id="qProg" style="width:10%"></span></div>
+      <div id="qCard" class="q-card glass"></div>
+      <div style="display:flex;justify-content:space-between;margin-top:16px">
+        <button class="btn btn-ghost" onclick="skipQ()">Skip</button>
+        <button class="btn btn-primary" onclick="nextQ()">Next →</button>
+      </div>
+    </div>
+
+    <!-- Result -->
+    <div id="result" class="hidden">
+      <div class="result-hero glass">
+        <div class="score-ring" id="ring"><div class="score" id="ringNum">0%<small>Accuracy</small></div></div>
+        <h2 id="resultTitle">Great job!</h2>
+        <p class="muted" id="resultText" style="margin-top:8px"></p>
+        <div style="display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="restart()">Take another quiz</button>
+          <a href="dashboard.html" class="btn btn-ghost">Back to dashboard</a>
+        </div>
+      </div>
+
+      <div class="chart-row" style="margin-top:24px">
+        <div class="glass" style="padding:22px;border-radius:var(--radius)">
+          <h3 style="margin-bottom:14px">Performance breakdown</h3>
+          <div id="breakdown"></div>
+        </div>
+        <div class="glass" style="padding:22px;border-radius:var(--radius)">
+          <h3 style="margin-bottom:10px">AI suggestions</h3>
+          <ul id="suggestions" style="padding-left:20px;color:var(--text-dim);line-height:1.8"></ul>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  mountChrome('quiz');
+  mountSidebar('quiz');
+
+  // Difficulty buttons
+  document.querySelectorAll('.diff-btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.diff-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+  }));
+
+  const questionBank = {
+    'Machine Learning': [
+      { q: "Which of the following is a supervised learning algorithm?", opts: ["K-Means", "Linear Regression", "DBSCAN", "PCA"], correct: 1 },
+      { q: "Overfitting occurs when a model…", opts: ["Performs poorly on training and test data", "Memorizes training data but fails on new data", "Has too few parameters", "Uses regularization"], correct: 1 },
+      { q: "Which metric is most appropriate for imbalanced classification?", opts: ["Accuracy", "F1-score", "MSE", "R²"], correct: 1 },
+      { q: "Gradient descent updates parameters in the direction of…", opts: ["Maximum gradient", "Negative gradient", "Random direction", "Zero gradient"], correct: 1 },
+      { q: "Which activation can cause vanishing gradients?", opts: ["ReLU", "Sigmoid", "Leaky ReLU", "GELU"], correct: 1 },
+      { q: "Dropout primarily helps with…", opts: ["Faster training", "Regularization / reducing overfitting", "Convergence speed", "Lower learning rate"], correct: 1 },
+      { q: "Which is NOT a kernel for SVM?", opts: ["Linear", "RBF", "Sigmoid", "Adam"], correct: 3 },
+      { q: "Backpropagation computes…", opts: ["Forward predictions", "Gradients of loss w.r.t. weights", "Random initialization", "Output probabilities"], correct: 1 },
+      { q: "K-fold cross-validation is used to…", opts: ["Train faster", "Estimate generalization performance", "Reduce dataset size", "Increase accuracy"], correct: 1 },
+      { q: "Which is a generative model?", opts: ["Logistic Regression", "GAN", "Random Forest", "k-NN"], correct: 1 }
+    ]
+  };
+
+  let state = { qs: [], i: 0, score: 0, picked: [], timeLeft: 30, timer: null, perQTime: 30 };
+
+  function startQuiz() {
+    const topic = document.getElementById('qTopic').value || 'General';
+    const diff = document.querySelector('.diff-btn.active').dataset.d;
+    state.perQTime = parseInt(document.getElementById('qTime').value, 10);
+    state.qs = questionBank[topic] || questionBank['Machine Learning'];
+    state.qs = state.qs.map(x => ({...x})).sort(() => Math.random() - .5);
+    state.i = 0; state.score = 0; state.picked = [];
+
+    document.getElementById('setup').classList.add('hidden');
+    document.getElementById('play').classList.remove('hidden');
+    document.getElementById('qDiff').textContent = diff;
+    document.getElementById('qTot').textContent = state.qs.length;
+    renderQ();
+  }
+
+  function renderQ() {
+    if (state.i >= state.qs.length) return showResult();
+    const q = state.qs[state.i];
+    document.getElementById('qNum').textContent = state.i + 1;
+    document.getElementById('qProg').style.width = `${((state.i)/state.qs.length)*100}%`;
+    const card = document.getElementById('qCard');
+    card.innerHTML = `
+      <div class="q-text">${q.q}</div>
+      ${q.opts.map((o, idx) => `
+        <div class="option" data-idx="${idx}" onclick="pick(this, ${idx})">
+          <div class="key">${String.fromCharCode(65 + idx)}</div>
+          <span>${o}</span>
+        </div>
+      `).join('')}
+    `;
+    state.timeLeft = state.perQTime;
+    updateTimer();
+    clearInterval(state.timer);
+    state.timer = setInterval(() => {
+      state.timeLeft--;
+      updateTimer();
+      if (state.timeLeft <= 0) { clearInterval(state.timer); nextQ(); }
+    }, 1000);
+  }
+
+  function updateTimer() {
+    const s = String(state.timeLeft % 60).padStart(2,'0');
+    document.getElementById('qTimer').textContent = `00:${s}`;
+  }
+
+  function pick(el, idx) {
+    document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    state.picked[state.i] = idx;
+  }
+
+  function skipQ() { state.picked[state.i] = -1; nextQ(); }
+
+  function nextQ() {
+    clearInterval(state.timer);
+    const q = state.qs[state.i];
+    const pickIdx = state.picked[state.i];
+    if (pickIdx === q.correct) state.score++;
+    document.getElementById('qScore').textContent = state.score;
+    state.i++;
+    if (state.i >= state.qs.length) { showResult(); } else { renderQ(); }
+  }
+
+  function showResult() {
+    document.getElementById('play').classList.add('hidden');
+    const res = document.getElementById('result');
+    res.classList.remove('hidden');
+    const total = state.qs.length;
+    const acc = Math.round((state.score / total) * 100);
+    const ring = document.getElementById('ring');
+    ring.style.setProperty('--p', acc);
+    document.getElementById('ringNum').innerHTML = `${acc}%<small>Accuracy · ${state.score}/${total}</small>`;
+    const tier = acc >= 80 ? '🏆 Excellent!' : acc >= 60 ? '👍 Good job!' : acc >= 40 ? '🌱 Keep practicing' : '📚 Time to revise';
+    document.getElementById('resultTitle').textContent = tier;
+    document.getElementById('resultText').textContent = `You answered ${state.score} of ${total} correctly. ${acc >= 70 ? 'You\'re ready for the next level.' : 'A short revision session would help.'}`;
+
+    const bd = document.getElementById('breakdown');
+    bd.innerHTML = state.qs.map((q, i) => {
+      const pickIdx = state.picked[i];
+      const correct = pickIdx === q.correct;
+      return `<div class="output-block" style="padding:12px 14px;margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;gap:10px">
+          <div><strong style="font-size:.9rem">Q${i+1}.</strong> <span style="font-size:.9rem">${q.q}</span></div>
+          <span class="tag ${correct?'green':'amber'}" style="height:fit-content">${correct?'Correct':'Wrong'}</span>
+        </div>
+        <div class="muted" style="font-size:.82rem;margin-top:6px">Correct answer: <strong style="color:var(--success)">${q.opts[q.correct]}</strong></div>
+      </div>`;
+    }).join('');
+
+    const tips = [
+      acc < 70 ? "Revisit the topic's core definitions before retrying." : "Try the next difficulty tier — you've earned it.",
+      "Review the questions you marked wrong; pattern-spot the gaps.",
+      "Use the Concept Explainer for any topic you weren't sure about.",
+      "Schedule a short revision session in your Planner."
+    ];
+    document.getElementById('suggestions').innerHTML = tips.map(t => `<li>${t}</li>`).join('');
+  }
+
+  function restart() {
+    document.getElementById('result').classList.add('hidden');
+    document.getElementById('setup').classList.remove('hidden');
+  }
+</script>
+</body>
+</html>
